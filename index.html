@@ -73,7 +73,8 @@ textarea:focus{outline:none;border-color:var(--top)}
 const PA='9828599946@okbizaxis', PN='Vinit Mobile Limited', MIN=3;
 const rm=document.getElementById('rm'), pay=document.getElementById('pay'), msg=document.getElementById('msg'), cnt=document.getElementById('cnt'), box=document.getElementById('qrbox'), qrEl=document.getElementById('qr');
 let qr=null, timer=null;
-const link=t=>'upi://pay?pa='+encodeURIComponent(PA)+'&pn='+encodeURIComponent(PN)+'&tn='+encodeURIComponent(t)+'&cu=INR';
+const BASE='upi://pay?pa=9828599946@okbizaxis&pn=Vinit%20Mobile%20Private%20Limited&mc=5732&aid=uGICAgMD-9eC7HA&ver=01&mode=01&tr=BCR2DN4TY3P4FFJH';
+const link=t=>BASE+'&tn='+encodeURIComponent(t)+'&cu=INR';
 function drawQR(u){
   if(typeof QRCode==='undefined')return;
   qrEl.textContent='';
