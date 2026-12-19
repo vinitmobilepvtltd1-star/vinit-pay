@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vinit Mobile Limited - पेमेंट</title>
+<meta name="claude:search" content="A UPI payment page for Vinit Mobile Limited. The payer must type a remark first; only then does the Pay button and a QR code appear, with the remark built into the payment. Simple mobile-first payment form, like a pay-with-note checkout.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1412);--ink:light-dark(#10211d,#e8f2ee);--top:#9e1b20;--lime:#ffe3e3;--acc:#9e1b20;--line:light-dark(#d6e2dd,#2a3a36);--field:light-dark(#f4f8f6,#13201d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Noto Sans Devanagari",system-ui,sans-serif;overflow-x:clip}
+h1{font:700 clamp(30px,7vw,44px)/1.05 "Inter Tight","Noto Sans Devanagari",sans-serif;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--top);color:#fff;padding:28px 18px 64px;text-align:center}
+.logo{background:#fff;border-radius:16px;padding:14px 18px;max-width:340px;margin:0 auto 14px}
+.logo img{display:block;width:100%;height:auto}
+header .in{max-width:520px;margin:0 auto}
+header p{margin:8px 0 0;color:var(--lime);font-size:16px}
+header .id{margin-top:14px;font-size:14px;opacity:.85;overflow-wrap:anywhere}
+</style>
+<header><div class="in">
+<div class="logo"><img src="logo.png" alt="Vinit Mobile Limited" width="900" height="488"></div>
+<p>पेमेंट करने से पहले रिमार्क लिखें</p>
+<div class="id">UPI: 9828599946@okbizaxis</div>
+</div></header>
+
+<style>
+main{max-width:520px;margin:-40px auto 40px;padding:0 16px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:22px 18px;box-shadow:0 8px 30px rgba(0,0,0,.08)}
+label{display:block;font-weight:600;font-size:17px;margin-bottom:8px}
+label span{color:var(--acc)}
+textarea{width:100%;font:16px/1.5 inherit;font-family:inherit;color:var(--ink);background:var(--field);border:2px solid var(--line);border-radius:12px;padding:12px;min-height:96px;resize:vertical}
+textarea:focus{outline:none;border-color:var(--top)}
+.err{color:light-dark(#9e1b20,#ff8a8a)!important}
+.meta{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-top:6px;opacity:.8}
+.err{color:var(--acc);opacity:1;font-weight:600}
+.pay{display:flex;align-items:center;justify-content:center;min-height:56px;margin-top:18px;border-radius:12px;background:var(--top);color:#fff;font-weight:700;font-size:18px;text-decoration:none;border:0;width:100%}
+.pay[aria-disabled=true]{background:light-dark(#c9d4d0,#2a3a36);color:light-dark(#6b7c77,#7d8f8a);pointer-events:none}
+.pay:focus-visible{outline:3px solid #111;outline-offset:3px}
+#qrbox{display:none;text-align:center;margin-top:22px;padding-top:20px;border-top:1px dashed var(--line)}
+#qrbox.on{display:block}
+#qr{display:inline-block;background:#fff;padding:12px;border-radius:12px}
+#qr img,#qr canvas{display:block;width:220px;height:220px}
+#qrbox p{margin:10px 0 0;font-size:14px}
+.note{font-size:13px;opacity:.75;margin-top:18px}
+</style>
+<main>
+<div class="card">
+<label for="rm">रिमार्क <span>*</span></label>
+<textarea id="rm" maxlength="50" placeholder="जैसे: नाम, मोबाइल नंबर या लोन नंबर"></textarea>
+<div class="meta"><span id="msg">रिमार्क ज़रूरी है</span><span id="cnt">0/50</span></div>
+
+<a id="pay" class="pay" href="#" aria-disabled="true">पेमेंट करें</a>
+
+<div id="qrbox">
+<div id="qr"></div>
+<p>दूसरे फ़ोन से पेमेंट करना हो तो यह QR स्कैन करें।<br>इसमें आपका रिमार्क पहले से जुड़ा है।</p>
+</div>
+
+<p class="note">रकम आप अपने UPI ऐप में डालेंगे। पेमेंट के बाद रिमार्क ट्रांज़ैक्शन के साथ जाएगा।</p>
+</div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const PA='9828599946@okbizaxis', PN='Vinit Mobile Limited', MIN=3;
+const rm=document.getElementById('rm'), pay=document.getElementById('pay'), msg=document.getElementById('msg'), cnt=document.getElementById('cnt'), box=document.getElementById('qrbox'), qrEl=document.getElementById('qr');
+let qr=null, timer=null;
+const link=t=>'upi://pay?pa='+encodeURIComponent(PA)+'&pn='+encodeURIComponent(PN)+'&tn='+encodeURIComponent(t)+'&cu=INR';
+function drawQR(u){
+  if(typeof QRCode==='undefined')return;
+  qrEl.textContent='';
+  qr=new QRCode(qrEl,{text:u,width:440,height:440,correctLevel:QRCode.CorrectLevel.M});
+}
+function update(){
+  const t=rm.value.replace(/\s+/g,' ').trim();
+  cnt.textContent=rm.value.length+'/50';
+  const ok=t.length>=MIN;
+  pay.setAttribute('aria-disabled',ok?'false':'true');
+  pay.href=ok?link(t):'#';
+  msg.textContent=ok?'ठीक है, अब पेमेंट करें':(t.length?'कम से कम '+MIN+' अक्षर लिखें':'रिमार्क ज़रूरी है');
+  msg.className=ok?'':(t.length?'err':'');
+  box.classList.toggle('on',ok);
+  clearTimeout(timer);
+  if(ok)timer=setTimeout(()=>drawQR(link(t)),250);
+}
+rm.addEventListener('input',update);
+pay.addEventListener('click',e=>{
+  if(pay.getAttribute('aria-disabled')==='true'){e.preventDefault();msg.textContent='पहले रिमार्क लिखें';msg.className='err';rm.focus();return;}
+  e.preventDefault();
+  try{window.top.location.href=pay.href}catch(_){location.href=pay.href}
+});
+update();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
